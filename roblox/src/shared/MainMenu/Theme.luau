@@ -1,5 +1,5 @@
 --!strict
--- Shared palette, typography, and static content definitions matching the React & Godot implementations.
+-- Shared palette, typography, and static content definitions for the CORPORATE Roblox main menu.
 
 local Theme = {}
 

@@ -1,5 +1,5 @@
 --!strict
--- Modal dialog shell + all 12 modal views matching MenuModal.tsx and the Godot port.
+-- Modal dialog shell + all 12 modal views for the CORPORATE Roblox main menu.
 
 local TweenService = game:GetService("TweenService")
 

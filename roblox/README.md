@@ -53,5 +53,5 @@ rojo build roblox/default.project.json -o roblox/CORPORATE.rbxl
 
 ---
 
-## Optional: Uploading Audio to Roblox
-The 7 generated WAV files in `godot/assets/audio/` (`ambient_menu_loop.wav` + 6 `sfx_*.wav` files) can be uploaded to Roblox Creator Hub, and their `rbxassetid://<ID>` values pasted into `roblox/src/shared/MainMenu/AudioConfig.luau`. Leaving `AudioConfig.luau` empty is safe and produces zero errors in Studio.
+## Audio Configuration
+Verified free Creator Store assets (`APMOfficial` ambient synth loop + official `Roblox` UI SFX) are configured out of the box in `roblox/src/shared/MainMenu/AudioConfig.luau`. You can replace any `rbxassetid://<ID>` value there with custom uploaded sounds at any time.

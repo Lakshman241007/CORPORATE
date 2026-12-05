@@ -2,7 +2,7 @@
 -- Roblox SoundAsset IDs for the CORPORATE main menu audio.
 -- Uses verified free Creator Store assets (APMOfficial ambient synth loop + Roblox UI SFX)
 -- so audio plays immediately in Roblox Studio and published experiences.
--- You may replace any ID with your own uploaded rbxassetid://<ID> from godot/assets/audio/.
+-- You may replace any ID with your own uploaded rbxassetid://<ID> in Roblox Creator Hub.
 
 return {
 	AmbientLoop = "rbxassetid://9044722661", -- In Depth (c) (APMOfficial warm synth pads)
