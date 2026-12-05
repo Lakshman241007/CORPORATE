@@ -1,6 +1,7 @@
 --!strict
 -- Independent Ambient Music Loop & UI SFX manager for Roblox Studio / Client.
 
+local ContentProvider = game:GetService("ContentProvider")
 local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 
@@ -9,40 +10,38 @@ local AudioConfig = require(script.Parent.AudioConfig)
 local AudioManager = {}
 AudioManager.__index = AudioManager
 
-local TARGET_MUSIC_VOLUME = 0.28
-local TARGET_SFX_VOLUME = 0.35
+local TARGET_MUSIC_VOLUME = 0.35
+local TARGET_SFX_VOLUME = 0.45
 
 function AudioManager.new(parent: Instance?)
 	local self = setmetatable({}, AudioManager)
 	self.sfxEnabled = true
 	self.musicEnabled = true
 
+	local hostParent = parent or SoundService
+	local existing = hostParent:FindFirstChild("CorporateMenuAudio")
+	if existing then
+		existing:Destroy()
+	end
+
 	local folder = Instance.new("Folder")
 	folder.Name = "CorporateMenuAudio"
-	folder.Parent = parent or SoundService
+	folder.Parent = hostParent
 	self._folder = folder
-
-	local musicGroup = Instance.new("SoundGroup")
-	musicGroup.Name = "Music"
-	musicGroup.Volume = 1
-	musicGroup.Parent = folder
-	self._musicGroup = musicGroup
-
-	local sfxGroup = Instance.new("SoundGroup")
-	sfxGroup.Name = "SFX"
-	sfxGroup.Volume = 1
-	sfxGroup.Parent = folder
-	self._sfxGroup = sfxGroup
 
 	local music = Instance.new("Sound")
 	music.Name = "AmbientMusicPlayer"
 	music.SoundId = AudioConfig.AmbientLoop
 	music.Looped = true
 	music.Volume = 0
-	music.SoundGroup = musicGroup
 	music.Parent = folder
 	self._music = music
 	self._musicTween = nil :: Tween?
+
+	local preloadList: { Instance } = {}
+	if AudioConfig.AmbientLoop ~= "" then
+		table.insert(preloadList, music)
+	end
 
 	self._sfxSounds = {} :: { [string]: Sound }
 	local sfxMap = {
@@ -59,9 +58,19 @@ function AudioManager.new(parent: Instance?)
 		s.Name = "Sfx_" .. name
 		s.SoundId = assetId
 		s.Volume = TARGET_SFX_VOLUME
-		s.SoundGroup = sfxGroup
 		s.Parent = folder
 		self._sfxSounds[name] = s
+		if assetId ~= "" then
+			table.insert(preloadList, s)
+		end
+	end
+
+	if #preloadList > 0 then
+		task.spawn(function()
+			pcall(function()
+				ContentProvider:PreloadAsync(preloadList)
+			end)
+		end)
 	end
 
 	return self
@@ -126,7 +135,7 @@ function AudioManager:_playSfx(key: string)
 	end
 	local s = self._sfxSounds[key]
 	if s and s.SoundId ~= "" then
-		s:Play()
+		SoundService:PlayLocalSound(s)
 	end
 end
 

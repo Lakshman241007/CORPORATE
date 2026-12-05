@@ -37,7 +37,7 @@ function MainMenuController.mount()
 	screenGui.Parent = playerGui
 
 	local settingsMgr = SettingsManager.new()
-	local audioMgr = AudioManager.new(screenGui)
+	local audioMgr = AudioManager.new()
 	local officeBg = OfficeBackground.create(screenGui)
 
 	-- Desktop 1280x720 Stage
