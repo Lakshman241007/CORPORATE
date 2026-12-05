@@ -89,9 +89,9 @@ local function buildSkyLayer(parent: Frame)
 			local frac = (dy + 1) / (ditherH + 1)
 			local ry = y1 - ditherH + dy
 			if dy % 2 == 0 then
-				makePx(winClip, 0, ry, WIN_W, 1, bands[i + 1].col, frac * 0.72)
+				makePx(winClip, 0, ry, WIN_W, 1, bands[i + 1].col, frac * 0.78)
 			else
-				makePx(winClip, 0, ry, WIN_W, 1, bands[i + 1].col, frac * 0.45)
+				makePx(winClip, 1, ry, WIN_W - 1, 1, bands[i + 1].col, frac * 0.42)
 			end
 		end
 	end
@@ -245,6 +245,10 @@ local function buildSkyLayer(parent: Frame)
 		if mt.crownGlow then
 			makePx(skyParallax, bx + 3, my + 3, mt.w - 8, 4, Color3.fromHex("#FFE58F"), 1, 7)
 			makePx(skyParallax, bx + 4, my + 4, mt.w - 10, 2, Color3.fromHex("#FFFBEB"), 1, 7)
+		elseif mt.w >= 22 then
+			-- Subtle rooftop mechanical penthouse silhouette
+			makePx(skyParallax, bx + 5, my - 3, mt.w - 12, 3, shade, 1, 7)
+			makePx(skyParallax, bx + 5, my - 3, 1, 3, rim, 0.7, 7)
 		end
 		if mt.beacon then
 			local ax = bx + math.floor(mt.w / 2)
@@ -270,9 +274,31 @@ local function buildSkyLayer(parent: Frame)
 		end
 	end
 
+	-- Window dust motes clipped strictly inside PanoramicWindowClip behind mullions and furniture
+	local winMotesClip = Instance.new("Frame")
+	winMotesClip.Name = "WindowDustMotes"
+	winMotesClip.BackgroundTransparency = 1
+	winMotesClip.BorderSizePixel = 0
+	winMotesClip.ClipsDescendants = true
+	winMotesClip.Position = UDim2.fromOffset(0, 0)
+	winMotesClip.Size = UDim2.fromOffset(WIN_W, HORIZON_Y - 16)
+	winMotesClip.ZIndex = 8
+	winMotesClip.Parent = winClip
+
+	local winMotes = {}
+	for p = 0, 9 do
+		local xSeed = 18 + math.floor(hash2d(p, 11, 73) * (WIN_W - 44))
+		local ySeed = 16 + math.floor(hash2d(p, 29, 31) * (HORIZON_Y - 46))
+		local col = if p % 2 == 0 then Color3.fromHex("#FFF6CF") else Color3.fromHex("#FDE68A")
+		local mf = makePx(winMotesClip, xSeed, ySeed, 1, 1, col, 0.35, 8)
+		table.insert(winMotes, { f = mf, x0 = xSeed, y0 = ySeed, idx = p })
+	end
+
 	return {
 		sunGroup = sunGroup,
 		skyParallax = skyParallax,
+		winMotesClip = winMotesClip,
+		winMotes = winMotes,
 		stars = stars,
 		clouds = clouds,
 		planeHolder = planeHolder,
@@ -421,8 +447,8 @@ local function buildBookshelf(parent: Frame)
 	makePx(holder, tx + 10, ty - 24, 2, 2, Color3.fromHex("#F59E0B"))
 	makePx(holder, tx, ty - 22, 1, 5, Color3.fromHex("#78350F"))
 	makePx(holder, tx - 2, ty - 20, 5, 1, Color3.fromHex("#78350F"))
-	local trophySp1 = makePx(holder, tx - 6, ty - 27, 1, 3, Color3.new(1, 1, 1))
-	local trophySp2 = makePx(holder, tx - 7, ty - 26, 3, 1, Color3.new(1, 1, 1))
+	local trophySp1 = makePx(holder, tx - 5, ty - 25, 1, 3, Color3.new(1, 1, 1))
+	local trophySp2 = makePx(holder, tx - 6, ty - 24, 3, 1, Color3.new(1, 1, 1))
 
 	-- Framed bar chart
 	local fx, fy = 131, 56
@@ -462,8 +488,8 @@ local function buildBookshelf(parent: Frame)
 	end
 	makePx(holder, cx - 2, cy - 20, 2, 10, Color3.new(1, 1, 1))
 	makePx(holder, cx - 1, cy - 23, 1, 3, Color3.new(1, 1, 1))
-	local crysSp1 = makePx(holder, cx + 2, cy - 19, 1, 3, Color3.new(1, 1, 1))
-	local crysSp2 = makePx(holder, cx + 1, cy - 18, 3, 1, Color3.new(1, 1, 1))
+	local crysSp1 = makePx(holder, cx - 2, cy - 20, 1, 3, Color3.new(1, 1, 1))
+	local crysSp2 = makePx(holder, cx - 3, cy - 19, 3, 1, Color3.new(1, 1, 1))
 
 	-- Shelf globe
 	local gx, gy = 144, 117
@@ -701,15 +727,16 @@ local function buildFloorLoungeChairAndDesk(parent: Frame)
 	makePx(parent, 600, 220, 2, 11, Color3.fromHex("#26223B"), 1, 13)
 	makePx(parent, 544, 232, 96, 9, Color3.fromHex("#2A2642"), 1, 13)
 	makePx(parent, 544, 232, 96, 1, Color3.fromHex("#544E78"), 1, 13)
-	makePx(parent, 596, 201, 22, 18, Color3.fromHex("#161124"), 1, 13)
-	makePx(parent, 598, 202, 18, 16, Color3.fromHex("#C9A89B"), 1, 13)
-	makePx(parent, 598, 202, 12, 12, Color3.fromHex("#EAD4C3"), 1, 13)
-	makePx(parent, 599, 203, 6, 6, Color3.fromHex("#FFF2E3"), 1, 13)
-	makePx(parent, 610, 208, 6, 10, Color3.fromHex("#8F716F"), 1, 13)
+	-- Throw pillow on sofa (muted velvet taupe with warm sunset rim so focus stays on UI)
+	makePx(parent, 596, 202, 20, 17, Color3.fromHex("#161124"), 1, 13)
+	makePx(parent, 597, 203, 18, 15, Color3.fromHex("#59496B"), 1, 13)
+	makePx(parent, 597, 203, 12, 11, Color3.fromHex("#736087"), 1, 13)
+	makePx(parent, 597, 203, 2, 13, Color3.fromHex("#B88999"), 1, 13)
+	makePx(parent, 608, 209, 6, 8, Color3.fromHex("#463856"), 1, 13)
 
-	-- Floor Lantern + flicker glow
-	local lanternGlowA = makeCircle(parent, 629, 248, 24, Color3.fromRGB(255, 184, 72), 0.22, 13)
-	local lanternGlowB = makeCircle(parent, 629, 246, 14, Color3.fromRGB(255, 220, 120), 0.28, 13)
+	-- Floor Lantern + flicker glow (kept beneath sofa edge and rug trim)
+	local lanternGlowA = makeCircle(parent, 629, 244, 20, Color3.fromRGB(255, 184, 72), 0.14, 12)
+	local lanternGlowB = makeCircle(parent, 629, 242, 12, Color3.fromRGB(255, 220, 120), 0.22, 12)
 	makePx(parent, 621, 216, 16, 34, Color3.fromHex("#140C14"), 1, 14)
 	makePx(parent, 623, 220, 12, 26, Color3.fromHex("#F59E0B"), 1, 14)
 	makePx(parent, 625, 221, 8, 24, Color3.fromHex("#FDE047"), 1, 14)
@@ -832,6 +859,10 @@ local function buildFloorLoungeChairAndDesk(parent: Frame)
 	makePx(deskH, centerX, 348, centerW, 3, Color3.fromHex("#100810"))
 	makePx(deskH, centerX + 9, 279, centerW - 18, 56, Color3.fromHex("#2D1418"))
 	makePx(deskH, centerX + 10, 280, centerW - 20, 54, Color3.fromHex("#3B1A1E"))
+	-- Subtle mahogany grain inlays on center fascia
+	makePx(deskH, centerX + 14, 290, centerW - 28, 1, Color3.fromHex("#4F2526"))
+	makePx(deskH, centerX + 14, 308, centerW - 28, 1, Color3.fromHex("#301418"))
+	makePx(deskH, centerX + 14, 322, centerW - 28, 1, Color3.fromHex("#4A2224"))
 	makePx(deskH, centerX + 9, 334, centerW - 18, 1, Color3.fromHex("#6E372B"))
 
 	-- PROP 1: Articulated Brass & Black Executive Desk Lamp
@@ -882,8 +913,13 @@ local function buildFloorLoungeChairAndDesk(parent: Frame)
 		table.insert(lampCone, makePx(deskH, lx, y, rx - lx, 5, Color3.fromRGB(255, 212, 110), 0.13))
 	end
 	local lampMotes = {}
-	for m = 0, 7 do
-		table.insert(lampMotes, makePx(deskH, 170 + m * 6, 190 + m * 5, 1, 1, Color3.fromHex(if m % 2 == 0 then "#FFF7C2" else "#FDE047")))
+	for m = 0, 6 do
+		local col = Color3.fromHex(if m % 2 == 0 then "#FFF7C2" else "#FDE047")
+		table.insert(lampMotes, {
+			f = makePx(deskH, 195, 192, 1, 1, col, 0.35),
+			idx = m,
+			uFrac = 0.2 + 0.6 * hash2d(m, 7, 53),
+		})
 	end
 
 	-- PROP 2: Three Stacked Books
@@ -1245,12 +1281,6 @@ function OfficeBackground.create(parent: Instance)
 	local ceilGlows = buildCeilingFixtures(stage)
 	local furnRefs = buildFloorLoungeChairAndDesk(stage)
 
-	-- Window dust motes
-	local winMotes = {}
-	for p = 0, 9 do
-		table.insert(winMotes, makePx(stage, WIN_LEFT + 24 + p * 35, 140, 1, 1, Color3.fromRGB(255, 238, 170), 0.4, 18))
-	end
-
 	local self = {
 		root = container,
 		parallaxEnabled = true,
@@ -1265,16 +1295,20 @@ function OfficeBackground.create(parent: Instance)
 	end
 
 	local conn = RunService.RenderStepped:Connect(function(dt)
+		if not container.Visible then
+			return
+		end
 		if self.reducedMotion then
 			self._elapsed = 0
 		else
 			self._elapsed += dt
 		end
 		local t = self._elapsed
+		local isReduced = self.reducedMotion
 
 		-- Pointer parallax
 		local targetX, targetY = 0, 0
-		if self.parallaxEnabled and not self.reducedMotion then
+		if self.parallaxEnabled and not isReduced then
 			local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
 			local m = UserInputService:GetMouseLocation()
 			targetX = math.clamp((m.X / math.max(1, vp.X) - 0.5) * 2, -1, 1)
@@ -1290,7 +1324,7 @@ function OfficeBackground.create(parent: Instance)
 
 		-- Stars twinkle
 		for _, st in ipairs(skyRefs.stars) do
-			st.f.Visible = (math.floor(t * 1.6 + st.idx * 3) % 7 ~= 0)
+			st.f.Visible = isReduced or (math.floor(t * 1.6 + st.idx * 3) % 7 ~= 0)
 		end
 
 		-- Clouds drift
@@ -1306,27 +1340,32 @@ function OfficeBackground.create(parent: Instance)
 			math.round(520 - planeCycle * 0.55 - WIN_LEFT),
 			math.round(122 - planeCycle * 0.05 - 16)
 		)
-		skyRefs.planeStrobe.Visible = (math.floor(t * 3.5) % 2 == 0)
+		skyRefs.planeStrobe.Visible = isReduced or (math.floor(t * 3.5) % 2 == 0)
 
 		-- Skyscraper beacons & twinkle windows
 		for _, bc in ipairs(skyRefs.beacons) do
-			local pulse = math.floor(t * 2 + bc.seed) % 4 < 2
+			local pulse = isReduced or (math.floor(t * 2 + bc.seed) % 4 < 2)
 			bc.core.BackgroundColor3 = Color3.fromHex(if pulse then "#FF4D6D" else "#7A1C32")
 			bc.haloL.Visible = pulse
 			bc.haloR.Visible = pulse
 		end
 		for _, tw in ipairs(skyRefs.twinkleWindows) do
-			tw.f.Visible = (math.floor(t * 0.8 + tw.wx * 3 + tw.wy * 5) % 8 ~= 0)
+			tw.f.Visible = isReduced or (math.floor(t * 0.8 + tw.wx * 3 + tw.wy * 5) % 8 ~= 0)
 		end
 
-		-- Window dust motes
-		for p, mf in ipairs(winMotes) do
-			local idx = p - 1
-			local mx = math.round(WIN_LEFT + 24 + ((idx * 43 + t * (1.2 + (idx % 3) * 0.4)) % (WIN_W - 48)))
-			local my = math.round(136 + ((idx * 17 + math.sin(t * 0.9 + idx) * 6) % 78))
-			local a = 0.25 + (math.sin(t * 1.8 + idx * 1.7) + 1) * 0.22
-			mf.Position = UDim2.fromOffset(mx, my)
-			mf.BackgroundTransparency = 1 - a
+		-- Window dust motes (strictly inside PanoramicWindowClip behind mullions & furniture)
+		skyRefs.winMotesClip.Visible = not isReduced
+		if not isReduced then
+			skyRefs.winMotesClip.Position = UDim2.fromOffset(math.round(skyShiftX * 0.15), 0)
+			for _, mInfo in ipairs(skyRefs.winMotes) do
+				local idx = mInfo.idx
+				local cycle = (t * (0.04 + (idx % 3) * 0.015) + idx * 0.17) % 1
+				local mx = math.round(mInfo.x0 + math.sin(t * 0.75 + idx * 1.9) * 8)
+				local my = math.round(16 + ((mInfo.y0 - cycle * 38) % (HORIZON_Y - 48)))
+				local a = 0.08 + math.sin(cycle * math.pi) * 0.34
+				mInfo.f.Position = UDim2.fromOffset(math.clamp(mx, 14, WIN_W - 18), math.clamp(my, 12, HORIZON_Y - 32))
+				mInfo.f.BackgroundTransparency = 1 - a
+			end
 		end
 
 		-- Bookcase spotlight shimmer, sparkles, ivy sway
@@ -1337,10 +1376,10 @@ function OfficeBackground.create(parent: Instance)
 		for _, f in ipairs(bookRefs.spotlightsB) do
 			f.BackgroundTransparency = 1 - (0.11 + shimmer)
 		end
-		local trophyOn = (math.floor(t * 2.2) % 6 == 0)
+		local trophyOn = (not isReduced) and (math.floor(t * 2.2) % 6 == 0)
 		bookRefs.trophySp1.Visible = trophyOn
 		bookRefs.trophySp2.Visible = trophyOn
-		local crysOn = (math.floor(t * 1.8 + 2) % 5 == 0)
+		local crysOn = (not isReduced) and (math.floor(t * 1.8 + 2) % 5 == 0)
 		bookRefs.crysSp1.Visible = crysOn
 		bookRefs.crysSp2.Visible = crysOn
 		bookRefs.ivyGroup.Position = UDim2.fromOffset(math.round(math.sin(t * 1.4) * 0.8), 0)
@@ -1357,12 +1396,12 @@ function OfficeBackground.create(parent: Instance)
 		furnRefs.plantC.Position = UDim2.fromOffset(math.round(math.sin(t * 1.4 + 2) * 0.8), 0)
 
 		-- Lantern flicker
-		local lFlick = math.sin(t * 4.8) * 0.02
+		local lFlick = math.sin(t * 4.8) * 0.018
 		for _, f in ipairs(furnRefs.lanternGlowA) do
-			f.BackgroundTransparency = 1 - (0.22 + lFlick)
+			f.BackgroundTransparency = 1 - (0.14 + lFlick)
 		end
 		for _, f in ipairs(furnRefs.lanternGlowB) do
-			f.BackgroundTransparency = 1 - (0.28 + lFlick)
+			f.BackgroundTransparency = 1 - (0.22 + lFlick)
 		end
 
 		-- Under-desk LED strip pulse
@@ -1370,36 +1409,52 @@ function OfficeBackground.create(parent: Instance)
 		furnRefs.ledGlowA.BackgroundTransparency = 1 - (0.22 + ledP)
 		furnRefs.ledGlowB.BackgroundTransparency = 1 - (0.34 + ledP)
 
-		-- Lamp light cone flicker & dust motes
+		-- Lamp light cone flicker & warm dust motes strictly bounded inside upper open cone
 		local coneF = math.sin(t * 6) * 0.012
 		for _, cf in ipairs(furnRefs.lampCone) do
 			cf.BackgroundTransparency = 1 - (0.13 + coneF)
 		end
-		for i, lf in ipairs(furnRefs.lampMotes) do
-			local m = i - 1
-			local mx = math.round(170 + ((m * 13 + t * (1.8 + (m % 3))) % 54))
-			local my = math.round(186 + ((m * 9 + math.sin(t * 1.4 + m) * 5) % 48))
-			lf.Position = UDim2.fromOffset(mx, my)
+		for _, lm in ipairs(furnRefs.lampMotes) do
+			if isReduced then
+				lm.f.Visible = false
+			else
+				local m = lm.idx
+				local prog = (t * (0.16 + (m % 3) * 0.04) + m * 0.19) % 1
+				local my = math.round(183 + prog * 33)
+				local frac = (my - 179) / 65
+				local coneL = math.round(184 - frac * 30) + 5
+				local coneR = math.min(math.round(224 + frac * 20) - 5, 206)
+				local driftU = math.clamp(lm.uFrac + math.sin(t * 1.1 + m * 2.1) * 0.16, 0.08, 0.92)
+				local mx = math.round(coneL + (coneR - coneL) * driftU)
+				local a = math.sin(prog * math.pi) * 0.55
+				lm.f.Visible = a > 0.08
+				lm.f.Position = UDim2.fromOffset(mx, my)
+				lm.f.BackgroundTransparency = 1 - a
+			end
 		end
 
 		-- Laptop LED
-		furnRefs.laptopLed.BackgroundColor3 = Color3.fromHex(if math.floor(t * 1.5) % 4 ~= 0 then "#7DD3FC" else "#334155")
+		furnRefs.laptopLed.BackgroundColor3 = Color3.fromHex(if isReduced or (math.floor(t * 1.5) % 4 ~= 0) then "#7DD3FC" else "#334155")
 
 		-- Coffee mug steam
 		for i, sf in ipairs(furnRefs.steamWisps) do
-			local s = i - 1
-			local prog = (t * 0.52 + s / 14) % 1
-			local sy = math.round(230 - prog * 26)
-			local wave = math.round(math.sin(prog * math.pi * 3 + t * 2.1) * 2.5)
-			local alpha = math.sin(prog * math.pi) * 0.68
-			sf.Visible = alpha > 0.12
-			sf.Position = UDim2.fromOffset(308 + wave, sy)
-			sf.Size = UDim2.fromOffset(if prog > 0.5 then 3 else 2, 2)
-			sf.BackgroundTransparency = 1 - alpha
+			if isReduced then
+				sf.Visible = false
+			else
+				local s = i - 1
+				local prog = (t * 0.52 + s / 14) % 1
+				local sy = math.round(230 - prog * 26)
+				local wave = math.round(math.sin(prog * math.pi * 3 + t * 2.1) * 2.5)
+				local alpha = math.sin(prog * math.pi) * 0.68
+				sf.Visible = alpha > 0.12
+				sf.Position = UDim2.fromOffset(308 + wave, sy)
+				sf.Size = UDim2.fromOffset(if prog > 0.5 then 3 else 2, 2)
+				sf.BackgroundTransparency = 1 - alpha
+			end
 		end
 
 		-- CEO nameplate glint
-		local ceoCol = Color3.fromHex(if math.floor(t * 2) % 10 == 0 then "#FFFFFF" else "#FCE7A2")
+		local ceoCol = Color3.fromHex(if (not isReduced) and (math.floor(t * 2) % 10 == 0) then "#FFFFFF" else "#FCE7A2")
 		for _, cp in ipairs(furnRefs.ceoPixels) do
 			cp.BackgroundColor3 = ceoCol
 		end

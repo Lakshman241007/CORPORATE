@@ -180,14 +180,6 @@ function BottomDock.create(parent: Instance, audio: any, onSelect: (string) -> (
 		shine.ZIndex = 9
 		shine.Parent = slot
 
-		local spark = Instance.new("Frame")
-		spark.BorderSizePixel = 0
-		spark.BackgroundColor3 = Color3.fromHex("#FEF08A")
-		spark.Size = UDim2.fromOffset(3, 3)
-		spark.Visible = false
-		spark.ZIndex = 11
-		spark.Parent = slot
-
 		local iconWrap = Instance.new("Frame")
 		iconWrap.BackgroundTransparency = 1
 		iconWrap.AnchorPoint = Vector2.new(0.5, 0)
@@ -195,6 +187,14 @@ function BottomDock.create(parent: Instance, audio: any, onSelect: (string) -> (
 		iconWrap.Size = UDim2.fromOffset(30, 30)
 		iconWrap.ZIndex = 10
 		iconWrap.Parent = slot
+
+		local spark = Instance.new("Frame")
+		spark.BorderSizePixel = 0
+		spark.BackgroundColor3 = Color3.fromHex("#FEF08A")
+		spark.Size = UDim2.fromOffset(2, 2)
+		spark.Visible = false
+		spark.ZIndex = 11
+		spark.Parent = iconWrap
 
 		local sprite = PixelSprites.create(iconWrap, item.sprite, 24, 7)
 		sprite.root.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -324,6 +324,13 @@ function BottomDock.create(parent: Instance, audio: any, onSelect: (string) -> (
 		refreshAll()
 	end
 
+	function self.setCompactWidth(dockWidth: number)
+		local sz = if dockWidth < 430 then 11 elseif dockWidth < 560 then 12 else 13
+		for _, entry in pairs(self._slots) do
+			entry.lbl.TextSize = sz
+		end
+	end
+
 	local conn = RunService.RenderStepped:Connect(function(dt)
 		if self.reducedMotion then
 			return
@@ -345,12 +352,11 @@ function BottomDock.create(parent: Instance, audio: any, onSelect: (string) -> (
 				entry.shine.Visible = false
 			end
 			if isHov then
-				entry.sparkAccum = (entry.sparkAccum + dt) % 0.56
-				local stepIdx = math.floor((entry.sparkAccum / 0.56) * 4)
+				entry.sparkAccum = (entry.sparkAccum + dt) % 0.84
+				local stepIdx = math.floor((entry.sparkAccum / 0.84) * 6)
 				if stepIdx == 1 or stepIdx == 2 then
-					local mult = if stepIdx == 1 then 1 else 1.4
 					entry.spark.Visible = true
-					entry.spark.Position = UDim2.fromOffset(math.round(w - 12 + 4 * mult), math.round(8 - 4 * mult))
+					entry.spark.Position = UDim2.fromOffset(if stepIdx == 1 then 26 else 27, if stepIdx == 1 then 1 else 0)
 				else
 					entry.spark.Visible = false
 				end
@@ -363,6 +369,10 @@ function BottomDock.create(parent: Instance, audio: any, onSelect: (string) -> (
 	function self.destroy()
 		conn:Disconnect()
 		for _, entry in pairs(self._slots) do
+			if entry.tween then
+				entry.tween:Cancel()
+				entry.tween = nil
+			end
 			entry.sprite.destroy()
 		end
 		root:Destroy()

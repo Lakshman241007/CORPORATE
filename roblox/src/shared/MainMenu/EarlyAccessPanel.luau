@@ -212,8 +212,10 @@ function EarlyAccessPanel.create(parent: Instance, audio: any, onActivated: () -
 
 	local skyLights = {}
 	for _, lt in ipairs(SKYLINE_LIGHTS) do
+		local lf = spx(lt[1], lt[2], 2, 2, lt[4], 0.95, 10)
+		lf.Size = UDim2.fromOffset(3, 3)
 		table.insert(skyLights, {
-			f = spx(lt[1], lt[2], 2, 2, lt[4], 0.95, 10),
+			f = lf,
 			phase = lt[3],
 		})
 	end
@@ -343,6 +345,10 @@ function EarlyAccessPanel.create(parent: Instance, audio: any, onActivated: () -
 
 	function self.destroy()
 		conn:Disconnect()
+		if self._posTween then
+			self._posTween:Cancel()
+			self._posTween = nil
+		end
 		crown.destroy()
 		root:Destroy()
 	end

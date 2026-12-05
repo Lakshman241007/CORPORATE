@@ -512,8 +512,12 @@ function CorporateLogo.create(parent: Instance)
 		end
 	end
 
-	function self.setCompact(isCompact: boolean)
-		local s = if isCompact then 0.85 else 1.0
+	function self.setCompact(isCompact: boolean, maxWidth: number?)
+		local s = 1.0
+		if isCompact then
+			local capW = maxWidth or 386
+			s = math.min(0.85, capW / 454)
+		end
 		compactScale.Scale = s
 		root.Size = UDim2.fromOffset(math.round(454 * s), math.round(200 * s))
 	end

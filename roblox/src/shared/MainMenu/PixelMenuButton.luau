@@ -147,22 +147,22 @@ function PixelMenuButton.create(parent: Instance, cfg: MenuButtonConfig)
 	chevBar.ZIndex = 10
 	chevBar.Parent = row
 
-	-- Corner sparks
+	-- Restrained corner sparks anchored strictly inside the button chrome (icon rim & chevron edge)
 	local sparkL = Instance.new("Frame")
 	sparkL.BorderSizePixel = 0
-	sparkL.Size = UDim2.fromOffset(3, 3)
+	sparkL.Size = UDim2.fromOffset(2, 2)
 	sparkL.BackgroundColor3 = Color3.fromHex(if isPrimary then "#FFFCE0" else "#FDE047")
 	sparkL.Visible = false
-	sparkL.ZIndex = 25
-	sparkL.Parent = offsetRoot
+	sparkL.ZIndex = 12
+	sparkL.Parent = iconSlot
 
 	local sparkR = Instance.new("Frame")
 	sparkR.BorderSizePixel = 0
-	sparkR.Size = UDim2.fromOffset(3, 3)
+	sparkR.Size = UDim2.fromOffset(2, 2)
 	sparkR.BackgroundColor3 = Color3.fromHex(if isPrimary then "#FEF08A" else "#BAE6FD")
 	sparkR.Visible = false
-	sparkR.ZIndex = 25
-	sparkR.Parent = offsetRoot
+	sparkR.ZIndex = 12
+	sparkR.Parent = row
 
 	-- Hit button
 	local hit = Instance.new("TextButton")
@@ -399,21 +399,20 @@ function PixelMenuButton.create(parent: Instance, cfg: MenuButtonConfig)
 			self._cursorAccum = (self._cursorAccum + dt) % 0.9
 			chevBar.Visible = self._cursorAccum < 0.45
 
-			self._sparkAccum = (self._sparkAccum + dt) % 0.56
-			local s1 = math.floor((self._sparkAccum / 0.56) * 4)
+			self._sparkAccum = (self._sparkAccum + dt) % 0.84
+			local s1 = math.floor((self._sparkAccum / 0.84) * 6)
 			if s1 == 1 or s1 == 2 then
-				local m1 = if s1 == 1 then 1 else 1.4
 				sparkL.Visible = true
-				sparkL.Position = UDim2.fromOffset(math.round(8 - 4 * m1), math.round(-4 - 4 * m1))
+				sparkL.Position = UDim2.fromOffset(if s1 == 1 then 23 else 24, if s1 == 1 then 2 else 1)
 			else
 				sparkL.Visible = false
 			end
-			local p2 = ((self._sparkAccum + 0.18) % 0.56) / 0.56
-			local s2 = math.floor(p2 * 4)
+			local p2 = ((self._sparkAccum + 0.28) % 0.84) / 0.84
+			local s2 = math.floor(p2 * 6)
 			if s2 == 1 or s2 == 2 then
-				local m2 = if s2 == 1 then 1 else 1.4
 				sparkR.Visible = true
-				sparkR.Position = UDim2.fromOffset(math.round(wrapper.AbsoluteSize.X - 11 + 5 * m2), math.round(-4 - 4 * m2))
+				local rw = row.AbsoluteSize.X
+				sparkR.Position = UDim2.fromOffset(math.max(48, rw - 11), if s2 == 1 then 10 else 8)
 			else
 				sparkR.Visible = false
 			end
@@ -428,6 +427,10 @@ function PixelMenuButton.create(parent: Instance, cfg: MenuButtonConfig)
 
 	function self.destroy()
 		conn:Disconnect()
+		if self._posTween then
+			self._posTween:Cancel()
+			self._posTween = nil
+		end
 		sprite.destroy()
 		wrapper:Destroy()
 	end

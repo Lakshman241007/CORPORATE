@@ -225,6 +225,7 @@ function MenuModal.create(
 		_settingsButtons = {} :: { [string]: TextButton },
 		_currentSettings = { sfxEnabled = true, parallaxEnabled = true, reducedMotion = false },
 		_lastVp = Vector2.new(1280, 720),
+		_scaleTween = nil :: Tween?,
 	}
 
 	local function closeModal()
@@ -246,20 +247,25 @@ function MenuModal.create(
 	escBtn.Activated:Connect(closeModal)
 	backdrop.Activated:Connect(closeModal)
 
+	local function applyFittedHeight()
+		if not overlay.Visible then
+			return
+		end
+		local targetW = math.min(540, math.max(280, self._lastVp.X - 32))
+		local contentH = bodyList.AbsoluteContentSize.Y + 42
+		local neededH = 60 + contentH + 12
+		local maxH = math.max(180, self._lastVp.Y - 40)
+		cardHolder.Size = UDim2.fromOffset(targetW, math.min(neededH, maxH))
+	end
+
 	local function fitCardSize(vpSize: Vector2)
 		self._lastVp = vpSize
 		local targetW = math.min(540, math.max(280, vpSize.X - 32))
 		cardHolder.Size = UDim2.fromOffset(targetW, 300)
-		task.defer(function()
-			if not overlay.Visible then
-				return
-			end
-			local contentH = bodyList.AbsoluteContentSize.Y + 42
-			local neededH = 60 + contentH + 12
-			local maxH = math.max(180, self._lastVp.Y - 40)
-			cardHolder.Size = UDim2.fromOffset(targetW, math.min(neededH, maxH))
-		end)
+		task.defer(applyFittedHeight)
 	end
+
+	local contentSizeConn = bodyList:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(applyFittedHeight)
 
 	local function clearBody()
 		for _, ch in ipairs(bodyPad:GetChildren()) do
@@ -272,21 +278,28 @@ function MenuModal.create(
 
 	local function buildPlayBody()
 		local selectedSlot = "continue"
+		local cardW = math.min(540, math.max(280, self._lastVp.X - 32))
+		local isStacked = cardW < 440
 
 		local slotsRow = Instance.new("Frame")
 		slotsRow.BackgroundTransparency = 1
-		slotsRow.Size = UDim2.new(1, 0, 0, 88)
+		slotsRow.Size = UDim2.new(1, 0, 0, if isStacked then 184 else 88)
 		slotsRow.ZIndex = 10
 		slotsRow.Parent = bodyPad
 
-		local function makeSlotCard(name: string, xScale: number, titleTxt: string, subTxt: string, metaTxt: string)
+		local function makeSlotCard(name: string, index: number, titleTxt: string, subTxt: string, metaTxt: string)
 			local btn = Instance.new("TextButton")
 			btn.Name = name
 			btn.BorderSizePixel = 0
 			btn.AutoButtonColor = false
 			btn.Text = ""
-			btn.Position = UDim2.new(xScale, if xScale > 0 then 6 else 0, 0, 0)
-			btn.Size = UDim2.new(0.5, -6, 1, 0)
+			if isStacked then
+				btn.Position = UDim2.fromOffset(0, if index == 1 then 0 else 96)
+				btn.Size = UDim2.new(1, 0, 0, 88)
+			else
+				btn.Position = UDim2.new(if index == 2 then 0.5 else 0, if index == 2 then 6 else 0, 0, 0)
+				btn.Size = UDim2.new(0.5, -6, 1, 0)
+			end
 			btn.ZIndex = 11
 			btn.Parent = slotsRow
 
@@ -303,6 +316,7 @@ function MenuModal.create(
 			tLbl.Text = titleTxt
 			tLbl.TextSize = 14
 			tLbl.TextXAlignment = Enum.TextXAlignment.Left
+			tLbl.TextTruncate = Enum.TextTruncate.AtEnd
 			tLbl.ZIndex = 12
 			tLbl.Parent = btn
 
@@ -315,6 +329,7 @@ function MenuModal.create(
 			sLbl.TextSize = 12
 			sLbl.TextColor3 = Color3.fromHex("#C6CBE3")
 			sLbl.TextXAlignment = Enum.TextXAlignment.Left
+			sLbl.TextTruncate = Enum.TextTruncate.AtEnd
 			sLbl.ZIndex = 12
 			sLbl.Parent = btn
 
@@ -327,14 +342,15 @@ function MenuModal.create(
 			mLbl.TextSize = 12
 			mLbl.TextColor3 = Color3.fromHex("#94A3B8")
 			mLbl.TextXAlignment = Enum.TextXAlignment.Left
+			mLbl.TextTruncate = Enum.TextTruncate.AtEnd
 			mLbl.ZIndex = 12
 			mLbl.Parent = btn
 
 			return btn, st, tLbl
 		end
 
-		local contBtn, contSt, contTitle = makeSlotCard("ContinueCard", 0, "Continue Career", "Founders HQ · Year 3, Q2", "Valuation: $420M · 64 Staff")
-		local newBtn, newSt, newTitle = makeSlotCard("NewCard", 0.5, "New Company", "Start from a 1-desk garage", "Seed Capital: $250,000")
+		local contBtn, contSt, contTitle = makeSlotCard("ContinueCard", 1, "Continue Career", "Founders HQ · Year 3, Q2", "Valuation: $420M · 64 Staff")
+		local newBtn, newSt, newTitle = makeSlotCard("NewCard", 2, "New Company", "Start from a 1-desk garage", "Seed Capital: $250,000")
 
 		local feedbackBox = Instance.new("Frame")
 		feedbackBox.BorderSizePixel = 0
@@ -663,6 +679,7 @@ function MenuModal.create(
 		}
 		for _, opt in ipairs(rows) do
 			local card = Instance.new("Frame")
+			card.Name = "SettingCard_" .. opt.key
 			card.BorderSizePixel = 0
 			card.BackgroundColor3 = Color3.fromHex("#17162A")
 			card.Size = UDim2.new(1, 0, 0, 62)
@@ -689,17 +706,19 @@ function MenuModal.create(
 			local desc = Instance.new("TextLabel")
 			desc.BackgroundTransparency = 1
 			desc.Position = UDim2.fromOffset(14, 32)
-			desc.Size = UDim2.new(1, -86, 0, 20)
+			desc.Size = UDim2.new(1, -86, 0, 24)
 			desc.FontFace = Theme.Fonts.Medium
 			desc.Text = opt.desc
-			desc.TextSize = 12
+			desc.TextSize = 11
 			desc.TextColor3 = Color3.fromHex("#9EA7C9")
 			desc.TextXAlignment = Enum.TextXAlignment.Left
-			desc.TextTruncate = Enum.TextTruncate.AtEnd
+			desc.TextYAlignment = Enum.TextYAlignment.Top
+			desc.TextWrapped = true
 			desc.ZIndex = 11
 			desc.Parent = card
 
 			local btn = Instance.new("TextButton")
+			btn.Name = "Toggle_" .. opt.key
 			btn.BorderSizePixel = 0
 			btn.AutoButtonColor = false
 			btn.AnchorPoint = Vector2.new(1, 0.5)
@@ -862,15 +881,21 @@ function MenuModal.create(
 		overlay.Visible = true
 		fitCardSize(vpSize)
 
+		if self._scaleTween then
+			self._scaleTween:Cancel()
+			self._scaleTween = nil
+		end
 		if self.reducedMotion then
 			cardScale.Scale = 1
 		else
 			cardScale.Scale = 0.97
-			TweenService:Create(
+			local tw = TweenService:Create(
 				cardScale,
 				TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 				{ Scale = 1 }
-			):Play()
+			)
+			self._scaleTween = tw
+			tw:Play()
 		end
 	end
 
@@ -898,6 +923,19 @@ function MenuModal.create(
 	end
 
 	self.close = closeModal
+
+	function self.destroy()
+		contentSizeConn:Disconnect()
+		if self._scaleTween then
+			self._scaleTween:Cancel()
+			self._scaleTween = nil
+		end
+		if self._headerSprite then
+			self._headerSprite.destroy()
+			self._headerSprite = nil
+		end
+		overlay:Destroy()
+	end
 
 	return self
 end

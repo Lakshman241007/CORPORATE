@@ -24,6 +24,11 @@ function MainMenuController.mount()
 	local localPlayer = Players.LocalPlayer
 	local playerGui = localPlayer:WaitForChild("PlayerGui")
 
+	local existing = playerGui:FindFirstChild("CorporateMainMenuGui")
+	if existing then
+		existing:Destroy()
+	end
+
 	pcall(function()
 		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, false)
 	end)
@@ -267,12 +272,11 @@ function MainMenuController.mount()
 		modal.onViewportChanged(vp)
 
 		local aspect = vp.X / math.max(1, vp.Y)
-		local nextCompact = (vp.X < 820) or (aspect < 1.02)
+		local nextCompact = (vp.X < 740) or (aspect < 1.02)
 
 		if nextCompact ~= isCompact then
 			isCompact = nextCompact
 			if isCompact then
-				logo.setCompact(true)
 				logo.root.Parent = compactLogoSlot
 				navStack.Parent = compactNavSlot
 				eaPanel.root.Parent = compactEaSlot
@@ -293,8 +297,12 @@ function MainMenuController.mount()
 			desktopScale.Scale = math.min(vp.X / Theme.STAGE_W, vp.Y / Theme.STAGE_H)
 			eaPanel.root.Size = UDim2.fromOffset(256, 214)
 			dock.root.Size = UDim2.fromOffset(748, 102)
+			dock.setCompactWidth(748)
 		else
 			local innerW = math.clamp(vp.X - 48, 260, 560)
+			cPad.PaddingTop = UDim.new(0, if vp.X < 640 then 48 else 20)
+			logo.setCompact(true, innerW)
+			compactLogoSlot.Size = logo.root.Size
 			local twoCol = vp.X >= 580
 			if twoCol then
 				local colW = math.floor((innerW - 20) * 0.5)
@@ -312,9 +320,10 @@ function MainMenuController.mount()
 				compactEaSlot.Size = UDim2.fromOffset(innerW, 214)
 				eaPanel.root.Size = UDim2.fromOffset(innerW, 214)
 			end
-			local dockW = math.clamp(vp.X - 48, 300, 700)
+			local dockW = math.clamp(vp.X - 32, 288, 700)
 			compactDockSlot.Size = UDim2.fromOffset(dockW, 102)
 			dock.root.Size = UDim2.fromOffset(dockW, 102)
+			dock.setCompactWidth(dockW)
 		end
 	end
 
@@ -330,11 +339,11 @@ function MainMenuController.mount()
 			updateLayout()
 		end
 	end
-	workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(bindCamera)
+	local camChangedConn = workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(bindCamera)
 	bindCamera()
 
 	-- Keyboard navigation (ArrowDown, ArrowUp, Enter, Escape)
-	UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
+	local inputConn = UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
 		if input.UserInputType ~= Enum.UserInputType.Keyboard then
 			return
 		end
@@ -366,6 +375,24 @@ function MainMenuController.mount()
 			end
 			openModal(item.id)
 		end
+	end)
+
+	screenGui.Destroying:Connect(function()
+		if camConn then
+			camConn:Disconnect()
+			camConn = nil
+		end
+		camChangedConn:Disconnect()
+		inputConn:Disconnect()
+		for _, btn in ipairs(menuButtons) do
+			btn.destroy()
+		end
+		dock.destroy()
+		eaPanel.destroy()
+		logo.destroy()
+		modal.destroy()
+		officeBg.destroy()
+		audioMgr:Destroy()
 	end)
 end
 
