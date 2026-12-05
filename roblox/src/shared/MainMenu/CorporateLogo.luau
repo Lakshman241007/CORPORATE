@@ -2,6 +2,7 @@
 -- Handcrafted pixel-art CORPORATE logo lockup for Roblox UI matching CorporateLogo.tsx.
 
 local RunService = game:GetService("RunService")
+local TextService = game:GetService("TextService")
 
 local Theme = require(script.Parent.Theme)
 local PixelBox = require(script.Parent.PixelBox)
@@ -21,12 +22,70 @@ local function px(parent: Instance, x: number, y: number, w: number, h: number, 
 	return f
 end
 
+type GlyphPlacement = {
+	char: string,
+	x: number,
+	width: number,
+}
+
+local function measureGlyphWidth(ch: string, fontFace: Font, textSize: number): number
+	if ch == " " then
+		return math.max(4, math.round(textSize * 0.34))
+	end
+	local ok, bounds = pcall(function()
+		local params = Instance.new("GetTextBoundsParams")
+		params.Text = ch
+		params.Font = fontFace
+		params.Size = textSize
+		params.Width = 1000
+		return TextService:GetTextBoundsAsync(params)
+	end)
+	if ok and bounds and bounds.X > 0 then
+		return bounds.X
+	end
+	return math.round(textSize * 0.68)
+end
+
+local function computeTrackedGlyphs(text: string, fontFace: Font, textSize: number, tracking: number, targetMaxWidth: number?): ({ GlyphPlacement }, number, number)
+	local widths = {} :: { number }
+	local rawSum = 0
+	local chars = {} :: { string }
+	for i = 1, #text do
+		local ch = string.sub(text, i, i)
+		table.insert(chars, ch)
+		local w = measureGlyphWidth(ch, fontFace, textSize)
+		table.insert(widths, w)
+		rawSum += w
+	end
+
+	local effectiveTracking = tracking
+	if targetMaxWidth and #chars > 1 then
+		local totalWithTrack = rawSum + tracking * (#chars - 1)
+		if totalWithTrack > targetMaxWidth then
+			effectiveTracking = math.max(0.5, (targetMaxWidth - rawSum) / (#chars - 1))
+		end
+	end
+
+	local totalW = rawSum + effectiveTracking * math.max(0, #chars - 1)
+	local placements = {} :: { GlyphPlacement }
+	local cursor = 0
+	for i, ch in ipairs(chars) do
+		table.insert(placements, {
+			char = ch,
+			x = cursor,
+			width = widths[i],
+		})
+		cursor += widths[i] + effectiveTracking
+	end
+	return placements, totalW, effectiveTracking
+end
+
 function CorporateLogo.create(parent: Instance)
 	local root = Instance.new("Frame")
 	root.Name = "CorporateLogo"
 	root.BackgroundTransparency = 1
 	root.BorderSizePixel = 0
-	root.Size = UDim2.fromOffset(454, 198)
+	root.Size = UDim2.fromOffset(454, 200)
 	root.Parent = parent
 
 	local compactScale = Instance.new("UIScale")
@@ -37,10 +96,10 @@ function CorporateLogo.create(parent: Instance)
 	floatRoot.Name = "FloatRoot"
 	floatRoot.BackgroundTransparency = 1
 	floatRoot.BorderSizePixel = 0
-	floatRoot.Size = UDim2.fromOffset(454, 198)
+	floatRoot.Size = UDim2.fromOffset(454, 200)
 	floatRoot.Parent = root
 
-	-- 1. Top Pixel Cityscape + Rising Gold Arrow Emblem (122x46 virtual pixels scaled cleanly)
+	-- 1. Top Pixel Cityscape + Rising Gold Arrow Emblem (122x46 virtual pixels scaled cleanly to ~236x89)
 	local emblemWrap = Instance.new("Frame")
 	emblemWrap.Name = "Emblem"
 	emblemWrap.BackgroundTransparency = 1
@@ -48,7 +107,7 @@ function CorporateLogo.create(parent: Instance)
 	emblemWrap.AnchorPoint = Vector2.new(0.5, 0)
 	emblemWrap.Position = UDim2.fromOffset(227, 0)
 	emblemWrap.Size = UDim2.fromOffset(122, 46)
-	emblemWrap.ZIndex = 3
+	emblemWrap.ZIndex = 7
 	emblemWrap.Parent = floatRoot
 
 	local emblemScale = Instance.new("UIScale")
@@ -144,13 +203,14 @@ function CorporateLogo.create(parent: Instance)
 	px(emblemWrap, 73, 33, 2, 2, "#93C5FD")
 	px(emblemWrap, 69, 35, 2, 2, "#93C5FD")
 
-	-- Rising golden bars + arrow
+	-- Rising golden bars + upward arrow backing silhouette matching CorporateLogo.tsx path
 	px(emblemWrap, 78, 28, 27, 13, "#0B122E")
 	px(emblemWrap, 83, 26, 22, 2, "#0B122E")
 	px(emblemWrap, 88, 24, 17, 2, "#0B122E")
 	px(emblemWrap, 92, 22, 13, 2, "#0B122E")
 	px(emblemWrap, 96, 20, 9, 2, "#0B122E")
 	px(emblemWrap, 97, 15, 9, 5, "#0B122E")
+	px(emblemWrap, 103, 18, 3, 4, "#0B122E")
 	for _, b in ipairs({
 		{ 80, 37, 4, "#F59E0B", "#FEF08A" },
 		{ 85, 35, 6, "#F59E0B", "#FEF08A" },
@@ -174,97 +234,136 @@ function CorporateLogo.create(parent: Instance)
 	px(emblemWrap, 101, 21, 3, 3, "#F59E0B")
 	px(emblemWrap, 102, 24, 2, 1, "#D97706")
 
-	-- 2. Wordmark + Stepped Subtitle Ribbon
+	-- 2. Wordmark + Stepped Subtitle Ribbon (-15px overlap under emblem)
 	local wordmarkBox = Instance.new("Frame")
 	wordmarkBox.Name = "WordmarkBox"
 	wordmarkBox.BackgroundTransparency = 1
 	wordmarkBox.BorderSizePixel = 0
-	wordmarkBox.ClipsDescendants = true
+	wordmarkBox.ClipsDescendants = false
 	wordmarkBox.Position = UDim2.fromOffset(0, 72)
 	wordmarkBox.Size = UDim2.fromOffset(454, 92)
 	wordmarkBox.ZIndex = 2
 	wordmarkBox.Parent = floatRoot
 
-	-- Stepped Dark-Navy Subtitle Ribbon
+	-- Stepped Dark-Navy Subtitle Ribbon (490x98 coords scaled by 454/490)
 	local sx = 454 / 490
 	local sy = 92 / 98
 	local function rpx(x: number, y: number, w: number, h: number, hex: string, z: number)
 		return px(wordmarkBox, math.round(x * sx), math.round(y * sy), math.round(w * sx), math.max(1, math.round(h * sy)), hex, z)
 	end
-	rpx(40, 61, 410, 28, "#080E26", 1)
-	rpx(44, 63, 402, 24, "#0C163B", 2)
-	rpx(46, 64, 398, 1, "#2A4078", 3)
-	rpx(46, 86, 398, 2, "#1C2D5E", 3)
-	rpx(46, 89, 398, 4, "#09112E", 1)
-	rpx(52, 93, 386, 2, "#060A1E", 1)
-	rpx(52, 73, 3, 3, "#FACC15", 4)
-	rpx(52, 73, 2, 1, "#FEF08A", 5)
-	rpx(435, 73, 3, 3, "#FACC15", 4)
-	rpx(435, 73, 2, 1, "#FEF08A", 5)
+	rpx(40, 58, 410, 29, "#080E26", 1)
+	rpx(44, 60, 402, 25, "#0C163B", 2)
+	rpx(46, 61, 398, 1, "#2A4078", 3)
+	rpx(46, 84, 398, 2, "#1C2D5E", 3)
+	rpx(46, 87, 398, 4, "#09112E", 1)
+	rpx(52, 91, 386, 2, "#060A1E", 1)
+	rpx(52, 71, 3, 3, "#FACC15", 6)
+	rpx(52, 71, 2, 1, "#FEF08A", 7)
+	rpx(435, 71, 3, 3, "#FACC15", 6)
+	rpx(435, 71, 2, 1, "#FEF08A", 7)
 
-	local subLabel = Instance.new("TextLabel")
-	subLabel.Name = "Subtitle"
-	subLabel.BackgroundTransparency = 1
-	subLabel.Position = UDim2.fromOffset(math.round(58 * sx), math.round(64 * sy))
-	subLabel.Size = UDim2.fromOffset(math.round(374 * sx), math.round(22 * sy))
-	subLabel.FontFace = Theme.Fonts.ExtraBold
-	subLabel.Text = "C O M P A N Y   M A N A G E M E N T   S I M U L A T O R"
-	subLabel.TextSize = 12
-	subLabel.TextColor3 = Color3.fromHex("#F8FAFC")
-	subLabel.ZIndex = 4
-	subLabel.Parent = wordmarkBox
+	-- Tracked Bold Subtitle: "COMPANY MANAGEMENT SIMULATOR"
+	local subGlyphs, subTotalW = computeTrackedGlyphs("COMPANY MANAGEMENT SIMULATOR", Theme.Fonts.ExtraBold, 14, 3.0, 336)
+	local subStartX = math.round(227 - subTotalW * 0.5)
+	local subY = math.round(61 * sy)
+	local subH = math.round(22 * sy)
+	for _, g in ipairs(subGlyphs) do
+		if g.char ~= " " then
+			local sl = Instance.new("TextLabel")
+			sl.BackgroundTransparency = 1
+			sl.Position = UDim2.fromOffset(math.round(subStartX + g.x) - 2, subY)
+			sl.Size = UDim2.fromOffset(math.ceil(g.width) + 4, subH)
+			sl.FontFace = Theme.Fonts.ExtraBold
+			sl.Text = g.char
+			sl.TextSize = 14
+			sl.TextColor3 = Color3.fromHex("#F8FAFC")
+			sl.ZIndex = 7
+			sl.Parent = wordmarkBox
+		end
+	end
 
-	-- 3D-Extruded "CORPORATE" Wordmark (3 crisp layered TextLabels)
-	local function makeWordmarkLayer(name: string, offX: number, offY: number, fill: Color3, strokeCol: Color3, strokeThick: number, z: number, useGrad: boolean): TextLabel
+	-- 3D-Extruded Slanted Italic "CORPORATE" Wordmark with Heavy Navy Contour
+	local titleSize = 62
+	local titleGlyphs, titleTotalW = computeTrackedGlyphs("CORPORATE", Theme.Fonts.BlackItalic, titleSize, 3.0, 434)
+	local titleStartX = math.round(227 - titleTotalW * 0.5)
+	local titleY = -6
+
+	local titleGradColors = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromHex("#FFFFFF")),
+		ColorSequenceKeypoint.new(0.48, Color3.fromHex("#F2F7FF")),
+		ColorSequenceKeypoint.new(0.50, Color3.fromHex("#D6E4F7")),
+		ColorSequenceKeypoint.new(1, Color3.fromHex("#9AB5D9")),
+	})
+
+	local contourOffsets = {
+		{ 0, 3 },
+		{ 5, 3 },
+		{ 0, 7 },
+		{ 5, 7 },
+		{ 2, 5 },
+		{ 3, 2 },
+	}
+
+	local function spawnGlyph(ch: string, x: number, y: number, w: number, fill: Color3, strokeCol: Color3, strokeThick: number, z: number, useGrad: boolean)
 		local lbl = Instance.new("TextLabel")
-		lbl.Name = name
 		lbl.BackgroundTransparency = 1
-		lbl.Position = UDim2.fromOffset(offX, offY)
-		lbl.Size = UDim2.fromOffset(454, 58)
-		lbl.FontFace = Theme.Fonts.Black
-		lbl.Text = "C O R P O R A T E"
-		lbl.TextSize = 46
+		lbl.Position = UDim2.fromOffset(x - 8, y)
+		lbl.Size = UDim2.fromOffset(math.ceil(w) + 18, 64)
+		lbl.FontFace = Theme.Fonts.BlackItalic
+		lbl.Text = ch
+		lbl.TextSize = titleSize
 		lbl.TextColor3 = fill
-		lbl.Rotation = -1.2
 		lbl.ZIndex = z
 		lbl.Parent = wordmarkBox
 
 		local st = Instance.new("UIStroke")
 		st.Color = strokeCol
 		st.Thickness = strokeThick
-		st.LineJoinMode = Enum.LineJoinMode.Miter
+		st.LineJoinMode = Enum.LineJoinMode.Round
 		st.Parent = lbl
 
 		if useGrad then
 			local g = Instance.new("UIGradient")
 			g.Rotation = 90
-			g.Color = ColorSequence.new({
-				ColorSequenceKeypoint.new(0, Color3.fromHex("#FFFFFF")),
-				ColorSequenceKeypoint.new(0.48, Color3.fromHex("#F2F7FF")),
-				ColorSequenceKeypoint.new(0.50, Color3.fromHex("#D6E4F7")),
-				ColorSequenceKeypoint.new(1, Color3.fromHex("#9AB5D9")),
-			})
+			g.Color = titleGradColors
 			g.Parent = lbl
 		end
-		return lbl
 	end
 
-	makeWordmarkLayer("OutlineBack", 2, 5, Color3.fromHex("#08112E"), Color3.fromHex("#08112E"), 7, 3, false)
-	makeWordmarkLayer("ExtrudeMid", 1, 2, Color3.fromHex("#3B5286"), Color3.fromHex("#0D1A45"), 4, 4, false)
-	makeWordmarkLayer("Foreground", 0, 0, Color3.new(1, 1, 1), Color3.fromHex("#0A1333"), 2, 5, true)
+	for _, g in ipairs(titleGlyphs) do
+		local gx = math.round(titleStartX + g.x)
+		-- Deep navy heavy contour silhouette hugging CORPORATE
+		for _, off in ipairs(contourOffsets) do
+			spawnGlyph(g.char, gx + off[1], titleY + off[2], g.width, Color3.fromHex("#08112E"), Color3.fromHex("#08112E"), 8.0, 4, false)
+		end
+		-- Mid steel-blue 3D extrude
+		spawnGlyph(g.char, gx + 1, titleY + 2, g.width, Color3.fromHex("#3B5286"), Color3.fromHex("#0D1A45"), 3.2, 5, false)
+		-- Ice-white beveled foreground
+		spawnGlyph(g.char, gx, titleY, g.width, Color3.new(1, 1, 1), Color3.fromHex("#0A1333"), 1.6, 6, true)
+	end
 
-	-- Glint sweep bar across wordmark
+	-- Glint sweep bar clipped cleanly to the title band
+	local glintClip = Instance.new("Frame")
+	glintClip.Name = "GlintClip"
+	glintClip.BackgroundTransparency = 1
+	glintClip.BorderSizePixel = 0
+	glintClip.ClipsDescendants = true
+	glintClip.Position = UDim2.fromOffset(8, -2)
+	glintClip.Size = UDim2.fromOffset(438, 64)
+	glintClip.ZIndex = 8
+	glintClip.Parent = wordmarkBox
+
 	local glintBar = Instance.new("Frame")
 	glintBar.Name = "GlintSweep"
 	glintBar.BorderSizePixel = 0
 	glintBar.BackgroundColor3 = Color3.new(1, 1, 1)
-	glintBar.BackgroundTransparency = 0.7
+	glintBar.BackgroundTransparency = 0.72
 	glintBar.Position = UDim2.fromOffset(-80, -8)
-	glintBar.Size = UDim2.fromOffset(42, 76)
+	glintBar.Size = UDim2.fromOffset(42, 80)
 	glintBar.Rotation = 16
 	glintBar.Visible = false
-	glintBar.ZIndex = 6
-	glintBar.Parent = wordmarkBox
+	glintBar.ZIndex = 8
+	glintBar.Parent = glintClip
 	local glintGrad = Instance.new("UIGradient")
 	glintGrad.Transparency = NumberSequence.new({
 		NumberSequenceKeypoint.new(0, 1),
@@ -278,7 +377,7 @@ function CorporateLogo.create(parent: Instance)
 	versionRow.Name = "VersionRow"
 	versionRow.BackgroundTransparency = 1
 	versionRow.BorderSizePixel = 0
-	versionRow.Position = UDim2.fromOffset(0, 170)
+	versionRow.Position = UDim2.fromOffset(0, 171)
 	versionRow.Size = UDim2.fromOffset(454, 28)
 	versionRow.Parent = floatRoot
 
@@ -286,14 +385,16 @@ function CorporateLogo.create(parent: Instance)
 	vLayout.FillDirection = Enum.FillDirection.Horizontal
 	vLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	vLayout.VerticalAlignment = Enum.VerticalAlignment.Center
-	vLayout.Padding = UDim.new(0, 14)
+	vLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	vLayout.Padding = UDim.new(0, 16)
 	vLayout.Parent = versionRow
 
-	local function makeRule(name: string, studFirst: boolean)
+	local function makeRule(name: string, order: number, studFirst: boolean)
 		local r = Instance.new("Frame")
 		r.Name = name
 		r.BackgroundTransparency = 1
 		r.Size = UDim2.fromOffset(48, 4)
+		r.LayoutOrder = order
 		r.Parent = versionRow
 		local line = px(r, if studFirst then 4 else 0, 1, 44, 2, "#E2E8F0")
 		line.ZIndex = 2
@@ -301,12 +402,13 @@ function CorporateLogo.create(parent: Instance)
 		stud.ZIndex = 3
 	end
 
-	makeRule("LeftRule", false)
+	makeRule("LeftRule", 1, false)
 
 	local badgeHolder = Instance.new("Frame")
 	badgeHolder.Name = "VersionBadge"
 	badgeHolder.BackgroundTransparency = 1
-	badgeHolder.Size = UDim2.fromOffset(186, 26)
+	badgeHolder.Size = UDim2.fromOffset(216, 28)
+	badgeHolder.LayoutOrder = 2
 	badgeHolder.Parent = versionRow
 
 	local badgeBox = PixelBox.create(badgeHolder, 2, {
@@ -319,7 +421,7 @@ function CorporateLogo.create(parent: Instance)
 		bodyBot = Color3.fromHex("#331910"),
 		dropShadowOffset = 3,
 	})
-	px(badgeBox.content, 4, 0, 170, 1, "#FEF08A", 6).BackgroundTransparency = 0.65
+	px(badgeBox.content, 4, 0, 200, 1, "#FEF08A", 6).BackgroundTransparency = 0.65
 
 	local badgeRow = Instance.new("Frame")
 	badgeRow.BackgroundTransparency = 1
@@ -330,31 +432,57 @@ function CorporateLogo.create(parent: Instance)
 	brLayout.FillDirection = Enum.FillDirection.Horizontal
 	brLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	brLayout.VerticalAlignment = Enum.VerticalAlignment.Center
-	brLayout.Padding = UDim.new(0, 8)
+	brLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	brLayout.Padding = UDim.new(0, 10)
 	brLayout.Parent = badgeRow
 
 	local dL = Instance.new("Frame")
 	dL.BorderSizePixel = 0
 	dL.BackgroundColor3 = Color3.fromHex("#FDE047")
 	dL.Size = UDim2.fromOffset(4, 4)
+	dL.LayoutOrder = 1
 	dL.Parent = badgeRow
 
-	local vText = Instance.new("TextLabel")
-	vText.BackgroundTransparency = 1
-	vText.Size = UDim2.fromOffset(132, 16)
-	vText.FontFace = Theme.Fonts.ExtraBold
-	vText.Text = "v1.0  EARLY ACCESS"
-	vText.TextSize = 11
-	vText.TextColor3 = Color3.fromHex("#FEF08A")
-	vText.Parent = badgeRow
+	local vGlyphs, vTotalW = computeTrackedGlyphs("v1.0  EARLY ACCESS", Theme.Fonts.ExtraBold, 11.5, 1.8, 166)
+	local vTextWrap = Instance.new("Frame")
+	vTextWrap.BackgroundTransparency = 1
+	vTextWrap.Size = UDim2.fromOffset(math.ceil(vTotalW), 16)
+	vTextWrap.LayoutOrder = 2
+	vTextWrap.Parent = badgeRow
+	for _, g in ipairs(vGlyphs) do
+		if g.char ~= " " then
+			local sh = Instance.new("TextLabel")
+			sh.BackgroundTransparency = 1
+			sh.Position = UDim2.fromOffset(math.round(g.x) - 2, 1)
+			sh.Size = UDim2.fromOffset(math.ceil(g.width) + 4, 16)
+			sh.FontFace = Theme.Fonts.ExtraBold
+			sh.Text = g.char
+			sh.TextSize = 11.5
+			sh.TextColor3 = Color3.fromHex("#1A0C06")
+			sh.ZIndex = 8
+			sh.Parent = vTextWrap
+
+			local vt = Instance.new("TextLabel")
+			vt.BackgroundTransparency = 1
+			vt.Position = UDim2.fromOffset(math.round(g.x) - 2, 0)
+			vt.Size = UDim2.fromOffset(math.ceil(g.width) + 4, 16)
+			vt.FontFace = Theme.Fonts.ExtraBold
+			vt.Text = g.char
+			vt.TextSize = 11.5
+			vt.TextColor3 = Color3.fromHex("#FEF08A")
+			vt.ZIndex = 9
+			vt.Parent = vTextWrap
+		end
+	end
 
 	local dR = Instance.new("Frame")
 	dR.BorderSizePixel = 0
 	dR.BackgroundColor3 = Color3.fromHex("#FDE047")
 	dR.Size = UDim2.fromOffset(4, 4)
+	dR.LayoutOrder = 3
 	dR.Parent = badgeRow
 
-	makeRule("RightRule", true)
+	makeRule("RightRule", 3, true)
 
 	local self = {
 		root = root,
@@ -387,7 +515,7 @@ function CorporateLogo.create(parent: Instance)
 	function self.setCompact(isCompact: boolean)
 		local s = if isCompact then 0.85 else 1.0
 		compactScale.Scale = s
-		root.Size = UDim2.fromOffset(math.round(454 * s), math.round(198 * s))
+		root.Size = UDim2.fromOffset(math.round(454 * s), math.round(200 * s))
 	end
 
 	function self.setReducedMotion(reduced: boolean)

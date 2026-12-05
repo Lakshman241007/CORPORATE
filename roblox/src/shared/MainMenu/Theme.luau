@@ -14,6 +14,7 @@ Theme.Fonts = {
 	Bold = Font.fromName("Montserrat", Enum.FontWeight.Bold),
 	ExtraBold = Font.fromName("Montserrat", Enum.FontWeight.ExtraBold),
 	Black = Font.fromName("Montserrat", Enum.FontWeight.Heavy),
+	BlackItalic = Font.fromName("Montserrat", Enum.FontWeight.Heavy, Enum.FontStyle.Italic),
 }
 
 Theme.Colors = {
