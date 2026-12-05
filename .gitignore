@@ -1,0 +1,6 @@
+build.rbxlx
+*.rbxl
+*.rbxlx
+*.rbxm
+.rokit/
+Packages/
