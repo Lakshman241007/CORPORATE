@@ -1,0 +1,36 @@
+{
+  "name": "CORPORATE-MainMenu",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": {
+        "$path": "src/shared"
+      }
+    },
+    "ServerScriptService": {
+      "$path": "src/server"
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "$path": "src/client"
+      }
+    },
+    "StarterGui": {
+      "$properties": {
+        "ResetPlayerGuiOnSpawn": false
+      }
+    },
+    "Players": {
+      "$properties": {
+        "CharacterAutoLoads": false
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "Ambient": [0.0431, 0.0392, 0.0784],
+        "OutdoorAmbient": [0.0431, 0.0392, 0.0784],
+        "ClockTime": 18.5
+      }
+    }
+  }
+}
