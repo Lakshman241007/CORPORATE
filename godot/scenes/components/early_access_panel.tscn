@@ -1,0 +1,158 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/components/early_access_panel.gd" id="1_eap"]
+[ext_resource type="PackedScene" path="res://scenes/components/pixel_box.tscn" id="2_pb"]
+[ext_resource type="PackedScene" path="res://scenes/components/pixel_sprite.tscn" id="3_ps"]
+
+[node name="EarlyAccessPanel" type="Control"]
+custom_minimum_size = Vector2(256, 208)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 256.0
+offset_bottom = 208.0
+size_flags_vertical = 0
+grow_vertical = 1
+script = ExtResource("1_eap")
+
+[node name="OffsetRoot" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PixelBox" parent="OffsetRoot" instance=ExtResource("2_pb")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BodyBox" type="VBoxContainer" parent="OffsetRoot/PixelBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="TopSpecular" type="ColorRect" parent="OffsetRoot/PixelBox/BodyBox"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+mouse_filter = 2
+color = Color(1, 0.894118, 0.709804, 0.22)
+
+[node name="ContentPad" type="MarginContainer" parent="OffsetRoot/PixelBox/BodyBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 8
+
+[node name="ContentVBox" type="VBoxContainer" parent="OffsetRoot/PixelBox/BodyBox/ContentPad"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="HeaderRow" type="HBoxContainer" parent="OffsetRoot/PixelBox/BodyBox/ContentPad/ContentVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="LeftGroup" type="HBoxContainer" parent="OffsetRoot/PixelBox/BodyBox/ContentPad/ContentVBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="IconSlot" type="ColorRect" parent="OffsetRoot/PixelBox/BodyBox/ContentPad/ContentVBox/HeaderRow/LeftGroup"]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.0745098, 0.0627451, 0.133333, 1)
+
+[node name="SlotBorder" type="ReferenceRect" parent="OffsetRoot/PixelBox/BodyBox/ContentPad/ContentVBox/HeaderRow/LeftGroup/IconSlot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+border_color = Color(0.247059, 0.203922, 0.360784, 1)
+border_width = 1.0
+editor_only = false
+
+[node name="Center" type="CenterContainer" parent="OffsetRoot/PixelBox/BodyBox/ContentPad/ContentVBox/HeaderRow/LeftGroup/IconSlot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CrownSprite" parent="OffsetRoot/PixelBox/BodyBox/ContentPad/ContentVBox/HeaderRow/LeftGroup/IconSlot/Center" instance=ExtResource("3_ps")]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="OffsetRoot/PixelBox/BodyBox/ContentPad/ContentVBox/HeaderRow/LeftGroup"]
+layout_mode = 2
+text = "Early Access"
+vertical_alignment = 1
+
+[node name="InfoBadge" type="ColorRect" parent="OffsetRoot/PixelBox/BodyBox/ContentPad/ContentVBox/HeaderRow"]
+custom_minimum_size = Vector2(40, 20)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.0745098, 0.0627451, 0.133333, 1)
+
+[node name="InfoBorder" type="ReferenceRect" parent="OffsetRoot/PixelBox/BodyBox/ContentPad/ContentVBox/HeaderRow/InfoBadge"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+border_color = Color(0.243137, 0.203922, 0.356863, 1)
+border_width = 1.0
+editor_only = false
+
+[node name="InfoLabel" type="Label" parent="OffsetRoot/PixelBox/BodyBox/ContentPad/ContentVBox/HeaderRow/InfoBadge"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "INFO"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HeaderRule" type="ColorRect" parent="OffsetRoot/PixelBox/BodyBox/ContentPad/ContentVBox"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.219608, 0.176471, 0.321569, 0.9)
+
+[node name="CopyLabel" type="Label" parent="OffsetRoot/PixelBox/BodyBox/ContentPad/ContentVBox"]
+layout_mode = 2
+text = "Build your company, hire your team, grow your business, and compete with other CEOs!"
+autowrap_mode = 3
+
+[node name="SkylineBox" type="Control" parent="OffsetRoot/PixelBox/BodyBox"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="HitButton" type="Button" parent="OffsetRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_default_cursor_shape = 2
+flat = true

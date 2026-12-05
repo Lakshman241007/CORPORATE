@@ -1,0 +1,85 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/modals/company_modal.gd" id="1_cm"]
+
+[node name="CompanyModal" type="VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+script = ExtResource("1_cm")
+
+[node name="IntroLabel" type="Label" parent="."]
+layout_mode = 2
+text = "Review your executive headquarters, active product divisions, and quarterly cash flow before stepping into the boardroom."
+autowrap_mode = 3
+
+[node name="StatsGrid" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ValuationCard" type="PanelContainer" parent="StatsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VBox" type="VBoxContainer" parent="StatsGrid/ValuationCard"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Key" type="Label" parent="StatsGrid/ValuationCard/VBox"]
+layout_mode = 2
+text = "Valuation"
+horizontal_alignment = 1
+
+[node name="Val" type="Label" parent="StatsGrid/ValuationCard/VBox"]
+layout_mode = 2
+text = "$420M"
+horizontal_alignment = 1
+
+[node name="EmployeesCard" type="PanelContainer" parent="StatsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VBox" type="VBoxContainer" parent="StatsGrid/EmployeesCard"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Key" type="Label" parent="StatsGrid/EmployeesCard/VBox"]
+layout_mode = 2
+text = "Employees"
+horizontal_alignment = 1
+
+[node name="Val" type="Label" parent="StatsGrid/EmployeesCard/VBox"]
+layout_mode = 2
+text = "64"
+horizontal_alignment = 1
+
+[node name="FloorCard" type="PanelContainer" parent="StatsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VBox" type="VBoxContainer" parent="StatsGrid/FloorCard"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Key" type="Label" parent="StatsGrid/FloorCard/VBox"]
+layout_mode = 2
+text = "HQ Floor"
+horizontal_alignment = 1
+
+[node name="Val" type="Label" parent="StatsGrid/FloorCard/VBox"]
+layout_mode = 2
+text = "42F"
+horizontal_alignment = 1
+
+[node name="NoteLabel" type="Label" parent="."]
+layout_mode = 2
+text = "Local preview profile — live simulation systems connect during Early Access gameplay."
+autowrap_mode = 3
+
+[node name="ActionsRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+alignment = 2
+
+[node name="ReturnButton" type="Button" parent="ActionsRow"]
+layout_mode = 2
+text = "Return to Menu"

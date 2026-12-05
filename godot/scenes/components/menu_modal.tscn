@@ -1,0 +1,114 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/components/menu_modal.gd" id="1_mm"]
+[ext_resource type="PackedScene" path="res://scenes/components/pixel_box.tscn" id="2_pb"]
+[ext_resource type="PackedScene" path="res://scenes/components/pixel_sprite.tscn" id="3_ps"]
+
+[node name="MenuModal" type="Control"]
+z_index = 50
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_mm")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.027451, 0.0235294, 0.0588235, 0.78)
+
+[node name="CenterWrap" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ModalCard" type="Control" parent="CenterWrap"]
+custom_minimum_size = Vector2(540, 0)
+layout_mode = 2
+
+[node name="PixelBox" parent="CenterWrap/ModalCard" instance=ExtResource("2_pb")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CardVBox" type="VBoxContainer" parent="CenterWrap/ModalCard/PixelBox"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="HeaderPanel" type="PanelContainer" parent="CenterWrap/ModalCard/PixelBox/CardVBox"]
+layout_mode = 2
+
+[node name="HeaderRow" type="HBoxContainer" parent="CenterWrap/ModalCard/PixelBox/CardVBox/HeaderPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="LeftGroup" type="HBoxContainer" parent="CenterWrap/ModalCard/PixelBox/CardVBox/HeaderPanel/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="IconSlot" type="ColorRect" parent="CenterWrap/ModalCard/PixelBox/CardVBox/HeaderPanel/HeaderRow/LeftGroup"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_vertical = 4
+color = Color(0.0705882, 0.0666667, 0.12549, 1)
+
+[node name="SlotBorder" type="ReferenceRect" parent="CenterWrap/ModalCard/PixelBox/CardVBox/HeaderPanel/HeaderRow/LeftGroup/IconSlot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+border_color = Color(0.278431, 0.258824, 0.419608, 1)
+border_width = 2.0
+editor_only = false
+
+[node name="Center" type="CenterContainer" parent="CenterWrap/ModalCard/PixelBox/CardVBox/HeaderPanel/HeaderRow/LeftGroup/IconSlot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HeaderSprite" parent="CenterWrap/ModalCard/PixelBox/CardVBox/HeaderPanel/HeaderRow/LeftGroup/IconSlot/Center" instance=ExtResource("3_ps")]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="CenterWrap/ModalCard/PixelBox/CardVBox/HeaderPanel/HeaderRow/LeftGroup"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Modal Title"
+vertical_alignment = 1
+clip_text = true
+
+[node name="EscButton" type="Button" parent="CenterWrap/ModalCard/PixelBox/CardVBox/HeaderPanel/HeaderRow"]
+custom_minimum_size = Vector2(58, 32)
+layout_mode = 2
+size_flags_vertical = 4
+text = "ESC"
+
+[node name="BodyScroll" type="ScrollContainer" parent="CenterWrap/ModalCard/PixelBox/CardVBox"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="BodyPad" type="MarginContainer" parent="CenterWrap/ModalCard/PixelBox/CardVBox/BodyScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 22

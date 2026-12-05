@@ -1,0 +1,104 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/modals/play_modal.gd" id="1_pm"]
+
+[node name="PlayModal" type="VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 16
+script = ExtResource("1_pm")
+
+[node name="SlotsGrid" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ContinueCard" type="Button" parent="SlotsGrid"]
+custom_minimum_size = Vector2(0, 86)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Pad" type="MarginContainer" parent="SlotsGrid/ContinueCard"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="SlotsGrid/ContinueCard/Pad"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Title" type="Label" parent="SlotsGrid/ContinueCard/Pad/VBox"]
+layout_mode = 2
+text = "Continue Career"
+
+[node name="Sub" type="Label" parent="SlotsGrid/ContinueCard/Pad/VBox"]
+layout_mode = 2
+text = "Founders HQ · Year 3, Q2"
+
+[node name="Meta" type="Label" parent="SlotsGrid/ContinueCard/Pad/VBox"]
+layout_mode = 2
+text = "Valuation: $420M · 64 Staff"
+
+[node name="NewCard" type="Button" parent="SlotsGrid"]
+custom_minimum_size = Vector2(0, 86)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Pad" type="MarginContainer" parent="SlotsGrid/NewCard"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="SlotsGrid/NewCard/Pad"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Title" type="Label" parent="SlotsGrid/NewCard/Pad/VBox"]
+layout_mode = 2
+text = "New Company"
+
+[node name="Sub" type="Label" parent="SlotsGrid/NewCard/Pad/VBox"]
+layout_mode = 2
+text = "Start from a 1-desk garage"
+
+[node name="Meta" type="Label" parent="SlotsGrid/NewCard/Pad/VBox"]
+layout_mode = 2
+text = "Seed Capital: $250,000"
+
+[node name="FeedbackBox" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 2
+
+[node name="FeedbackLabel" type="Label" parent="FeedbackBox"]
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="ActionsRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 2
+
+[node name="BackButton" type="Button" parent="ActionsRow"]
+layout_mode = 2
+text = "Back"
+
+[node name="LaunchButton" type="Button" parent="ActionsRow"]
+layout_mode = 2
+text = "Load Office"

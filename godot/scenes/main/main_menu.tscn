@@ -1,0 +1,158 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/main/main_menu.gd" id="1_mm"]
+[ext_resource type="Script" path="res://scripts/utilities/settings_manager.gd" id="2_sm"]
+[ext_resource type="Script" path="res://scripts/audio/audio_manager.gd" id="3_am"]
+[ext_resource type="PackedScene" path="res://scenes/office/office_background.tscn" id="4_ob"]
+[ext_resource type="PackedScene" path="res://scenes/components/corporate_logo.tscn" id="5_cl"]
+[ext_resource type="PackedScene" path="res://scenes/components/early_access_panel.tscn" id="6_ea"]
+[ext_resource type="PackedScene" path="res://scenes/components/bottom_dock.tscn" id="7_bd"]
+[ext_resource type="PackedScene" path="res://scenes/components/menu_modal.tscn" id="8_md"]
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_mm")
+
+[node name="SettingsManager" type="Node" parent="."]
+script = ExtResource("2_sm")
+
+[node name="AudioManager" type="Node" parent="."]
+script = ExtResource("3_am")
+
+[node name="OfficeBackground" parent="." instance=ExtResource("4_ob")]
+layout_mode = 1
+
+[node name="DesktopStage" type="Control" parent="."]
+z_index = 10
+layout_mode = 0
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+
+[node name="LogoSlot" type="Control" parent="DesktopStage"]
+z_index = 20
+layout_mode = 0
+offset_left = 437.0
+offset_top = 14.0
+offset_right = 891.0
+offset_bottom = 212.0
+mouse_filter = 2
+
+[node name="CorporateLogo" parent="DesktopStage/LogoSlot" instance=ExtResource("5_cl")]
+layout_mode = 0
+
+[node name="NavSlot" type="Control" parent="DesktopStage"]
+z_index = 20
+layout_mode = 0
+offset_left = 46.0
+offset_top = 214.0
+offset_right = 274.0
+offset_bottom = 610.0
+mouse_filter = 2
+
+[node name="NavStack" type="VBoxContainer" parent="DesktopStage/NavSlot"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 396.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="EarlyAccessSlot" type="Control" parent="DesktopStage"]
+z_index = 20
+layout_mode = 0
+offset_left = 1000.0
+offset_top = 138.0
+offset_right = 1256.0
+offset_bottom = 346.0
+mouse_filter = 2
+
+[node name="EarlyAccessPanel" parent="DesktopStage/EarlyAccessSlot" instance=ExtResource("6_ea")]
+layout_mode = 0
+offset_right = 256.0
+offset_bottom = 214.0
+
+[node name="DockSlot" type="Control" parent="DesktopStage"]
+z_index = 20
+layout_mode = 0
+offset_left = 304.0
+offset_top = 572.0
+offset_right = 1052.0
+offset_bottom = 674.0
+mouse_filter = 2
+
+[node name="BottomDock" parent="DesktopStage/DockSlot" instance=ExtResource("7_bd")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CompactScrim" type="ColorRect" parent="."]
+visible = false
+z_index = 10
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0313726, 0.027451, 0.0705882, 0.35)
+
+[node name="CompactScroll" type="ScrollContainer" parent="CompactScrim"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_scroll_mode = 0
+
+[node name="Pad" type="MarginContainer" parent="CompactScrim/CompactScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="VBox" type="VBoxContainer" parent="CompactScrim/CompactScroll/Pad"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
+theme_override_constants/separation = 18
+
+[node name="LogoSlot" type="CenterContainer" parent="CompactScrim/CompactScroll/Pad/VBox"]
+layout_mode = 2
+
+[node name="MidCenter" type="CenterContainer" parent="CompactScrim/CompactScroll/Pad/VBox"]
+layout_mode = 2
+
+[node name="MidGrid" type="GridContainer" parent="CompactScrim/CompactScroll/Pad/VBox/MidCenter"]
+layout_mode = 2
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 18
+columns = 2
+
+[node name="NavSlot" type="VBoxContainer" parent="CompactScrim/CompactScroll/Pad/VBox/MidCenter/MidGrid"]
+layout_mode = 2
+
+[node name="EarlyAccessSlot" type="VBoxContainer" parent="CompactScrim/CompactScroll/Pad/VBox/MidCenter/MidGrid"]
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="DockSlot" type="CenterContainer" parent="CompactScrim/CompactScroll/Pad/VBox"]
+layout_mode = 2
+
+[node name="MenuModal" parent="." instance=ExtResource("8_md")]
+layout_mode = 1

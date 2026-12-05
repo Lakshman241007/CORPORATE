@@ -1,0 +1,70 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/modals/updates_modal.gd" id="1_um"]
+
+[node name="UpdatesModal" type="VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+script = ExtResource("1_um")
+
+[node name="Subheading" type="Label" parent="."]
+layout_mode = 2
+text = "Version 1.0 Early Access · Executive Suite Update"
+
+[node name="List" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Item1" type="HBoxContainer" parent="List"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Bullet" type="Label" parent="List/Item1"]
+layout_mode = 2
+size_flags_vertical = 0
+text = "▪"
+
+[node name="Text" type="Label" parent="List/Item1"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Rebuilt the sunset CEO penthouse with modern HD pixel-art lighting, skyline traffic, and animated props."
+autowrap_mode = 3
+
+[node name="Item2" type="HBoxContainer" parent="List"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Bullet" type="Label" parent="List/Item2"]
+layout_mode = 2
+size_flags_vertical = 0
+text = "▪"
+
+[node name="Text" type="Label" parent="List/Item2"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Added handcrafted multi-frame pixel sprite animations across all navigation and pillar buttons."
+autowrap_mode = 3
+
+[node name="Item3" type="HBoxContainer" parent="List"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Bullet" type="Label" parent="List/Item3"]
+layout_mode = 2
+size_flags_vertical = 0
+text = "▪"
+
+[node name="Text" type="Label" parent="List/Item3"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Expanded rival CEO market AI and quarterly product launch milestones."
+autowrap_mode = 3
+
+[node name="ActionsRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+alignment = 2
+
+[node name="ReturnButton" type="Button" parent="ActionsRow"]
+layout_mode = 2
+text = "Return to Menu"

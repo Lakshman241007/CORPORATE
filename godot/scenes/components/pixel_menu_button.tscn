@@ -1,0 +1,117 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/components/pixel_menu_button.gd" id="1_pmb"]
+[ext_resource type="PackedScene" path="res://scenes/components/pixel_box.tscn" id="2_pb"]
+[ext_resource type="PackedScene" path="res://scenes/components/pixel_sprite.tscn" id="3_ps"]
+
+[node name="PixelMenuButton" type="Control"]
+custom_minimum_size = Vector2(228, 55)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 228.0
+offset_bottom = 55.0
+script = ExtResource("1_pmb")
+
+[node name="OffsetRoot" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PixelBox" parent="OffsetRoot" instance=ExtResource("2_pb")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="InnerClip" type="Control" parent="OffsetRoot/PixelBox"]
+clip_contents = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Row" type="HBoxContainer" parent="OffsetRoot/PixelBox/InnerClip"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_right = -14.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 0
+
+[node name="IconSlotWrap" type="CenterContainer" parent="OffsetRoot/PixelBox/InnerClip/Row"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="IconSlot" type="ColorRect" parent="OffsetRoot/PixelBox/InnerClip/Row/IconSlotWrap"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.0509804, 0.0588235, 0.113725, 0.8)
+
+[node name="SlotBorder" type="ReferenceRect" parent="OffsetRoot/PixelBox/InnerClip/Row/IconSlotWrap/IconSlot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+border_color = Color(0.168627, 0.184314, 0.298039, 1)
+border_width = 1.0
+editor_only = false
+
+[node name="Center" type="CenterContainer" parent="OffsetRoot/PixelBox/InnerClip/Row/IconSlotWrap/IconSlot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PixelSprite" parent="OffsetRoot/PixelBox/InnerClip/Row/IconSlotWrap/IconSlot/Center" instance=ExtResource("3_ps")]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="OffsetRoot/PixelBox/InnerClip/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Play"
+vertical_alignment = 1
+
+[node name="ChevronWrap" type="CenterContainer" parent="OffsetRoot/PixelBox/InnerClip/Row"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Chevron" type="Control" parent="OffsetRoot/PixelBox/InnerClip/Row/ChevronWrap"]
+custom_minimum_size = Vector2(8, 11)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="SparksOverlay" type="Control" parent="OffsetRoot"]
+z_index = 5
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HitButton" type="Button" parent="OffsetRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_default_cursor_shape = 2
+flat = true

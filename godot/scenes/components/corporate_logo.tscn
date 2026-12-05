@@ -1,0 +1,137 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/components/corporate_logo.gd" id="1_cl"]
+[ext_resource type="PackedScene" path="res://scenes/components/pixel_box.tscn" id="2_pb"]
+
+[node name="CorporateLogo" type="Control"]
+custom_minimum_size = Vector2(454, 198)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 454.0
+offset_bottom = 198.0
+mouse_filter = 2
+script = ExtResource("1_cl")
+
+[node name="FloatRoot" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_right = 454.0
+offset_bottom = 198.0
+mouse_filter = 2
+theme_override_constants/separation = -15
+alignment = 1
+
+[node name="EmblemWrap" type="CenterContainer" parent="FloatRoot"]
+z_index = 2
+layout_mode = 2
+mouse_filter = 2
+
+[node name="EmblemRect" type="TextureRect" parent="FloatRoot/EmblemWrap"]
+texture_filter = 1
+custom_minimum_size = Vector2(236, 88)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="WordmarkCanvas" type="Control" parent="FloatRoot"]
+z_index = 1
+clip_contents = true
+custom_minimum_size = Vector2(454, 91)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="VersionSpacer" type="Control" parent="FloatRoot"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="VersionRow" type="HBoxContainer" parent="FloatRoot"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="LeftRule" type="HBoxContainer" parent="FloatRoot/VersionRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="RuleWrap" type="CenterContainer" parent="FloatRoot/VersionRow/LeftRule"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Rule" type="ColorRect" parent="FloatRoot/VersionRow/LeftRule/RuleWrap"]
+custom_minimum_size = Vector2(44, 2)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.886275, 0.909804, 0.941176, 1)
+
+[node name="StudWrap" type="CenterContainer" parent="FloatRoot/VersionRow/LeftRule"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Stud" type="ColorRect" parent="FloatRoot/VersionRow/LeftRule/StudWrap"]
+custom_minimum_size = Vector2(4, 4)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.980392, 0.8, 0.0823529, 1)
+
+[node name="VersionBadge" parent="FloatRoot/VersionRow" instance=ExtResource("2_pb")]
+layout_mode = 2
+
+[node name="BadgeContent" type="HBoxContainer" parent="FloatRoot/VersionRow/VersionBadge"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="DotLWrap" type="CenterContainer" parent="FloatRoot/VersionRow/VersionBadge/BadgeContent"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="DotL" type="ColorRect" parent="FloatRoot/VersionRow/VersionBadge/BadgeContent/DotLWrap"]
+custom_minimum_size = Vector2(4, 4)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.992157, 0.878431, 0.278431, 1)
+
+[node name="VersionLabel" type="Label" parent="FloatRoot/VersionRow/VersionBadge/BadgeContent"]
+layout_mode = 2
+text = "v1.0  EARLY ACCESS"
+
+[node name="DotRWrap" type="CenterContainer" parent="FloatRoot/VersionRow/VersionBadge/BadgeContent"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="DotR" type="ColorRect" parent="FloatRoot/VersionRow/VersionBadge/BadgeContent/DotRWrap"]
+custom_minimum_size = Vector2(4, 4)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.992157, 0.878431, 0.278431, 1)
+
+[node name="RightRule" type="HBoxContainer" parent="FloatRoot/VersionRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="StudWrap" type="CenterContainer" parent="FloatRoot/VersionRow/RightRule"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Stud" type="ColorRect" parent="FloatRoot/VersionRow/RightRule/StudWrap"]
+custom_minimum_size = Vector2(4, 4)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.980392, 0.8, 0.0823529, 1)
+
+[node name="RuleWrap" type="CenterContainer" parent="FloatRoot/VersionRow/RightRule"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Rule" type="ColorRect" parent="FloatRoot/VersionRow/RightRule/RuleWrap"]
+custom_minimum_size = Vector2(44, 2)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.886275, 0.909804, 0.941176, 1)

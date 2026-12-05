@@ -1,0 +1,27 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/modals/early_access_modal.gd" id="1_eam"]
+
+[node name="EarlyAccessModal" type="VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+script = ExtResource("1_eam")
+
+[node name="Paragraph1" type="Label" parent="."]
+layout_mode = 2
+text = "Build your company, hire your team, grow your business, and compete with other CEOs!"
+autowrap_mode = 3
+
+[node name="Paragraph2" type="Label" parent="."]
+layout_mode = 2
+text = "Early Access v1.0 includes the complete headquarters simulation, talent recruitment, software & hardware R&D trees, IPO milestones, and seasonal CEO leaderboards."
+autowrap_mode = 3
+
+[node name="ActionsRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+alignment = 2
+
+[node name="ReturnButton" type="Button" parent="ActionsRow"]
+layout_mode = 2
+text = "Return to Menu"

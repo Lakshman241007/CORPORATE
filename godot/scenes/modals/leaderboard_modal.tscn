@@ -1,0 +1,29 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/modals/leaderboard_modal.gd" id="1_lm"]
+
+[node name="LeaderboardModal" type="VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+script = ExtResource("1_lm")
+
+[node name="NoticeBox" type="PanelContainer" parent="."]
+layout_mode = 2
+
+[node name="NoticeLabel" type="Label" parent="NoticeBox"]
+layout_mode = 2
+text = "Offline Preview Standings — Live Global CEO Leaderboards require online backend sync (not yet connected)."
+autowrap_mode = 3
+
+[node name="TableBox" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="ActionsRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+alignment = 2
+
+[node name="ReturnButton" type="Button" parent="ActionsRow"]
+layout_mode = 2
+text = "Return to Menu"
